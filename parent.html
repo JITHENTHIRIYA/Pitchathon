@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard — ElevateEd</title>
+    <meta name="description"
+        content="Parent dashboard for visualizing projected college savings, comparing costs, and understanding credit transfer value.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --card: #fff;
+            --border: #e5e5ea;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --green: #34c759;
+            --green-bg: rgba(52, 199, 89, .08);
+            --yellow: #ff9f0a;
+            --yellow-bg: rgba(255, 159, 10, .08);
+            --red: #ff3b30;
+            --red-bg: rgba(255, 59, 48, .08);
+            --blue: #007aff;
+            --blue-bg: rgba(0, 122, 255, .06);
+            --accent-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .08);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, .08), 0 4px 12px rgba(0, 0, 0, .06);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-size: 13px
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, .72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -.02em
+        }
+
+        .header-logo .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient)
+        }
+
+        .header-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--border)
+        }
+
+        .student-label {
+            font-weight: 500;
+            font-size: .88rem;
+            color: var(--text-secondary)
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .82rem;
+            font-weight: 500;
+            color: var(--text-secondary)
+        }
+
+        .toggle {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            background: #ccc;
+            position: relative;
+            cursor: pointer;
+            transition: background .25s
+        }
+
+        .toggle.on {
+            background: var(--blue)
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+            transition: transform .25s
+        }
+
+        .toggle.on::after {
+            transform: translateX(16px)
+        }
+
+        .print-btn {
+            padding: 5px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            font-family: inherit;
+            font-size: .82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .print-btn:hover {
+            background: var(--bg);
+            border-color: #bbb
+        }
+
+        /* ─── CONTAINER ─── */
+        .container {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px 16px;
+            overflow: hidden
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            background: var(--accent-gradient);
+            border-radius: var(--radius);
+            padding: 16px 28px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp .5s ease both
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -15%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, .1) 0%, transparent 60%);
+            pointer-events: none
+        }
+
+        .hero-main {
+            text-align: center
+        }
+
+        .hero-sub {
+            font-size: .82rem;
+            font-weight: 500;
+            opacity: .8;
+            margin-bottom: 2px
+        }
+
+        .hero-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: -.04em;
+            line-height: 1
+        }
+
+        .confidence {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 4px 14px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, .15);
+            backdrop-filter: blur(4px);
+            font-size: .82rem;
+            font-weight: 600
+        }
+
+        .confidence-bar {
+            width: 50px;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, .25);
+            overflow: hidden
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: #fff;
+            transition: width 1.2s ease
+        }
+
+        /* ─── SECTION TITLE ─── */
+        .section-title {
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+            flex-shrink: 0
+        }
+
+        /* ─── COLLEGE CARDS ─── */
+        .college-grid {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0
+        }
+
+        .college-card {
+            flex: 1;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 12px 12px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .25s, transform .25s;
+            position: relative;
+            animation: fadeUp .4s ease both
+        }
+
+        .college-card:nth-child(2) {
+            animation-delay: .04s
+        }
+
+        .college-card:nth-child(3) {
+            animation-delay: .08s
+        }
+
+        .college-card:nth-child(4) {
+            animation-delay: .12s
+        }
+
+        .college-card:nth-child(5) {
+            animation-delay: .16s
+        }
+
+        .college-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px)
+        }
+
+        .college-card.best {
+            border-color: var(--green);
+            box-shadow: 0 0 0 2px rgba(52, 199, 89, .12), var(--shadow-sm)
+        }
+
+        .best-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--green);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: 2px 7px;
+            border-radius: 100px
+        }
+
+        .college-name {
+            font-weight: 700;
+            font-size: .92rem;
+            margin-bottom: 8px
+        }
+
+        .college-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: .82rem;
+            border-bottom: 1px solid #f5f5f7
+        }
+
+        .college-stat:last-child {
+            border-bottom: none
+        }
+
+        .college-stat .label {
+            color: var(--text-secondary)
+        }
+
+        .college-stat .val {
+            font-weight: 600
+        }
+
+        .roi-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: .72rem;
+            font-weight: 600
+        }
+
+        .roi-badge.high {
+            background: var(--green-bg);
+            color: var(--green)
+        }
+
+        .roi-badge.mid {
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        .roi-badge.low {
+            background: var(--red-bg);
+            color: var(--red)
+        }
+
+        /* ─── MIDDLE ROW: charts + risks ─── */
+        .middle-row {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-height: 0
+        }
+
+        .chart-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            animation: fadeUp .4s ease both;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            min-height: 0
+        }
+
+        .chart-card canvas {
+            flex: 1;
+            min-height: 0;
+            width: 100% !important
+        }
+
+        .chart-card .card-title {
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+            flex-shrink: 0
+        }
+
+        /* ─── RISK COLUMN — wider for readability ─── */
+        .risk-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 300px;
+            flex-shrink: 0
+        }
+
+        .risk-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            animation: fadeUp .4s ease both;
+            transition: box-shadow .25s;
+            flex: 1
+        }
+
+        .risk-card:hover {
+            box-shadow: var(--shadow-md)
+        }
+
+        .risk-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: .9rem
+        }
+
+        .risk-icon.warn {
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        .risk-icon.danger {
+            background: var(--red-bg);
+            color: var(--red)
+        }
+
+        .risk-text {
+            font-size: .88rem;
+            line-height: 1.4
+        }
+
+        .risk-text strong {
+            font-weight: 600
+        }
+
+        /* ─── BOTTOM ROW ─── */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            flex-shrink: 0
+        }
+
+        /* ─── PROGRESS ─── */
+        .progress-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            animation: fadeUp .4s ease both
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px
+        }
+
+        .progress-title {
+            font-weight: 600;
+            font-size: .88rem
+        }
+
+        .progress-pct {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--blue)
+        }
+
+        .progress-bar {
+            height: 7px;
+            border-radius: 7px;
+            background: #e8e8ed;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 7px;
+            background: var(--accent-gradient);
+            transition: width 1.2s ease
+        }
+
+        /* ─── DECISION CARDS — icon inline with text ─── */
+        .decision-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            animation: fadeUp .4s ease both;
+            transition: box-shadow .25s, transform .25s;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .decision-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px)
+        }
+
+        .decision-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0
+        }
+
+        .decision-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px
+        }
+
+        .decision-label {
+            font-size: .68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary)
+        }
+
+        .decision-value {
+            font-size: .95rem;
+            font-weight: 700
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo"><span class="dot"></span> ElevateEd</div>
+            <span class="header-sep"></span>
+            <span class="student-label">Alex Johnson's Report</span>
+        </div>
+        <div class="header-right">
+            <div class="toggle-wrap">
+                Parent Mode
+                <div class="toggle on" id="parentToggle"></div>
+            </div>
+            <button class="print-btn" onclick="window.print()">🖨 Print</button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-main">
+                <div class="hero-sub">Projected College Savings</div>
+                <div class="hero-value" id="heroSavings">$0</div>
+                <div class="confidence">
+                    IUB Confidence
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confFill" style="width:0%"></div>
+                    </div>
+                    <span id="confVal">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLLEGE CARDS -->
+        <div>
+            <div class="section-title">College Comparison</div>
+            <div class="college-grid" id="collegeGrid"></div>
+        </div>
+
+        <!-- MIDDLE: Charts + Risks side by side -->
+        <div class="middle-row">
+            <div class="chart-card" style="animation-delay:.1s">
+                <div class="card-title">Financial Breakdown</div>
+                <canvas id="stackedBar"></canvas>
+            </div>
+            <div class="chart-card" style="animation-delay:.14s">
+                <div class="card-title">ROI Ranking</div>
+                <canvas id="roiBar"></canvas>
+            </div>
+            <div class="risk-column">
+                <div class="section-title" style="margin-bottom:0">Risk Warnings</div>
+                <div class="risk-card" style="animation-delay:.18s">
+                    <div class="risk-icon danger">⚠</div>
+                    <div class="risk-text">Choosing <strong>Butler</strong> adds <strong>$9,000</strong> due to low
+                        credit acceptance.</div>
+                </div>
+                <div class="risk-card" style="animation-delay:.2s">
+                    <div class="risk-icon warn">⚠</div>
+                    <div class="risk-text"><strong>Art History</strong> credit doesn't transfer to top 3 choices.</div>
+                </div>
+                <div class="risk-card" style="animation-delay:.22s">
+                    <div class="risk-icon warn">⚠</div>
+                    <div class="risk-text"><strong>Intro Psych</strong> only accepted at Ball State.</div>
+                </div>
+                <div class="risk-card" style="animation-delay:.24s">
+                    <div class="risk-icon danger">⚠</div>
+                    <div class="risk-text">Delay past Mar 15 forfeits <strong>$3,500</strong> Purdue scholarship.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM: Progress + Decision cards (icons inline) -->
+        <div class="bottom-row">
+            <div class="progress-section" style="animation-delay:.26s">
+                <div class="progress-header">
+                    <span class="progress-title">Credits Completed Through Transfer</span>
+                    <span class="progress-pct" id="degPct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="degBar" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="decision-card" style="animation-delay:.28s">
+                <span class="decision-icon">💰</span>
+                <div class="decision-info">
+                    <div class="decision-label">Best Financially</div>
+                    <div class="decision-value">Purdue University</div>
+                </div>
+            </div>
+            <div class="decision-card" style="animation-delay:.3s">
+                <span class="decision-icon">⚡</span>
+                <div class="decision-info">
+                    <div class="decision-label">Fastest Graduation</div>
+                    <div class="decision-value">Indiana University Bloomington</div>
+                </div>
+            </div>
+            <div class="decision-card" style="animation-delay:.32s">
+                <span class="decision-icon">✅</span>
+                <div class="decision-info">
+                    <div class="decision-label">Most Credits Accepted</div>
+                    <div class="decision-value">Ball State University</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const colleges = [
+            { name: 'Purdue University', cost: '$28,400', years: '3.5 yr', credits: '32/36', roi: 88, best: false },
+            { name: 'Indiana University Bloomington', cost: '$26,900', years: '3.5 yr', credits: '30/36', roi: 92, best: true },
+            { name: 'Ball State University', cost: '$22,100', years: '4 yr', credits: '33/36', roi: 85, best: false },
+            { name: 'IUPUI', cost: '$29,800', years: '4 yr', credits: '28/36', roi: 74, best: false },
+            { name: 'Butler University', cost: '$42,100', years: '4 yr', credits: '26/36', roi: 61, best: false },
+        ];
+        const grid = document.getElementById('collegeGrid');
+        colleges.forEach(c => {
+            const roiClass = c.roi >= 85 ? 'high' : c.roi >= 70 ? 'mid' : 'low';
+            grid.innerHTML += `<div class="college-card ${c.best ? 'best' : ''}">
+    ${c.best ? '<span class="best-badge">Best Value</span>' : ''}
+    <div class="college-name">${c.name}</div>
+    <div class="college-stat"><span class="label">Net Cost</span><span class="val">${c.cost}</span></div>
+    <div class="college-stat"><span class="label">Graduation</span><span class="val">${c.years}</span></div>
+    <div class="college-stat"><span class="label">Credits</span><span class="val">${c.credits}</span></div>
+    <div class="roi-badge ${roiClass}">ROI: ${c.roi}</div>
+  </div>`;
+        });
+
+        function countUp(el, target, prefix = '$', duration = 1400) { const start = performance.now(); const fmt = n => prefix + n.toLocaleString(); (function tick(now) { const p = Math.min((now - start) / duration, 1); const ease = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(ease * target)); if (p < 1) requestAnimationFrame(tick); })(start); }
+        countUp(document.getElementById('heroSavings'), 18200);
+
+        setTimeout(() => { document.getElementById('confFill').style.width = '91%'; document.getElementById('confVal').textContent = '91%'; }, 300);
+        setTimeout(() => { document.getElementById('degBar').style.width = '28%'; document.getElementById('degPct').textContent = '28%'; }, 500);
+
+        new Chart(document.getElementById('stackedBar'), {
+            type: 'bar',
+            data: {
+                labels: ['IU', 'Purdue', 'Ball St', 'IUPUI', 'Butler'],
+                datasets: [
+                    { label: 'Tuition', data: [18200, 17400, 14800, 19200, 28600], backgroundColor: '#5e5ce6', borderRadius: 3 },
+                    { label: 'Housing', data: [6400, 5800, 4600, 6200, 8400], backgroundColor: '#af52de', borderRadius: 3 },
+                    { label: 'Books', data: [1200, 1100, 1000, 1200, 1400], backgroundColor: '#ff9f0a', borderRadius: 3 },
+                    { label: 'Fees', data: [2600, 2600, 1700, 3200, 3700], backgroundColor: '#ff6482', borderRadius: 3 },
+                    { label: 'Savings', data: [-4800, -5200, -3400, -2800, -1200], backgroundColor: '#34c759', borderRadius: 3 },
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 8, font: { size: 10, family: 'Inter' } } } },
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, family: 'Inter', weight: '500' } } },
+                    y: { stacked: true, grid: { color: '#f0f0f0' }, ticks: { callback: v => '$' + Math.abs(v / 1000) + 'k', font: { size: 10, family: 'Inter' } } }
+                },
+                animation: { duration: 1000 }
+            }
+        });
+
+        new Chart(document.getElementById('roiBar'), {
+            type: 'bar',
+            data: {
+                labels: ['Purdue', 'IU', 'Ball St', 'IUPUI', 'Butler'],
+                datasets: [{ label: 'ROI', data: [92, 88, 85, 74, 61], backgroundColor: ['#34c759', '#34c759', '#34c759', '#ff9f0a', '#ff3b30'], borderRadius: 4, barThickness: 20 }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#f0f0f0' }, max: 100, ticks: { font: { size: 10, family: 'Inter' } } },
+                    y: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter', weight: '600' } } }
+                },
+                animation: { duration: 800 }
+            }
+        });
+
+        document.getElementById('parentToggle').addEventListener('click', function () { this.classList.toggle('on') });
+    </script>
+</body>
+
+</html>

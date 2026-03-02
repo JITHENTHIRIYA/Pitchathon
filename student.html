@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — Credit Transfer Planner</title>
+    <meta name="description"
+        content="Student dashboard for tracking credit transfers, university matches, and projected savings.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --card: #fff;
+            --border: #e5e5ea;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --green: #34c759;
+            --green-bg: rgba(52, 199, 89, .08);
+            --yellow: #ff9f0a;
+            --yellow-bg: rgba(255, 159, 10, .08);
+            --red: #ff3b30;
+            --red-bg: rgba(255, 59, 48, .08);
+            --blue: #007aff;
+            --blue-bg: rgba(0, 122, 255, .06);
+            --accent-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .08);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-size: 13px
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, .72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -.02em
+        }
+
+        .header-logo .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient)
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .header-right .icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: none;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: .85rem;
+            color: var(--text-secondary);
+            transition: all .2s
+        }
+
+        .header-right .icon-btn:hover {
+            background: #e8e8ed;
+            color: var(--text-primary)
+        }
+
+        .avatar-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px 3px 3px;
+            border-radius: 100px;
+            background: var(--bg);
+            cursor: pointer;
+            transition: background .2s
+        }
+
+        .avatar-pill:hover {
+            background: #e8e8ed
+        }
+
+        .av {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: .6rem
+        }
+
+        .avatar-pill span {
+            font-weight: 500;
+            font-size: .85rem
+        }
+
+        /* ─── GRID — wider side panels, narrower center ─── */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 260px 1fr 260px;
+            gap: 10px;
+            padding: 10px 16px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .25s;
+            overflow: hidden
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md)
+        }
+
+        .card-title {
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary);
+            margin-bottom: 6px
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        /* ─── STUDENT SNAPSHOT ─── */
+        .snapshot-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: .9rem
+        }
+
+        .snapshot-row .label {
+            color: var(--text-secondary);
+            font-weight: 400
+        }
+
+        .snapshot-row .value {
+            font-weight: 600
+        }
+
+        /* ─── COURSES LIST ─── */
+        .courses-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent
+        }
+
+        .courses-scroll::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .courses-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        .course-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid #f0f0f0
+        }
+
+        .course-row:last-child {
+            border-bottom: none
+        }
+
+        .course-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0
+        }
+
+        .course-name {
+            font-weight: 500;
+            font-size: .88rem
+        }
+
+        .course-credit {
+            font-size: .7rem;
+            color: var(--text-tertiary)
+        }
+
+        .status-badge {
+            font-size: .8rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center
+        }
+
+        .status-badge.ok {
+            background: var(--green-bg);
+            color: var(--green)
+        }
+
+        .status-badge.warn {
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        .status-badge.fail {
+            background: var(--red-bg);
+            color: var(--red)
+        }
+
+        /* ─── DONUT ─── */
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .donut-wrap canvas {
+            width: 68px !important;
+            height: 68px !important
+        }
+
+        .donut-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px
+        }
+
+        .donut-pct {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: var(--green)
+        }
+
+        .donut-label {
+            font-size: .78rem;
+            font-weight: 500;
+            color: var(--text-secondary)
+        }
+
+        /* ─── HERO ─── */
+        .hero-card {
+            background: var(--accent-gradient);
+            color: #fff;
+            border: none;
+            padding: 14px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, .12) 0%, transparent 70%);
+            pointer-events: none
+        }
+
+        .hero-card .hero-label {
+            font-size: .78rem;
+            font-weight: 500;
+            opacity: .85;
+            margin-bottom: 2px
+        }
+
+        .hero-card .hero-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.1
+        }
+
+        .hero-sub {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 4px;
+            font-weight: 500;
+            font-size: .85rem;
+            opacity: .9
+        }
+
+        .hero-sub .arrow {
+            display: inline-flex;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            align-items: center;
+            justify-content: center;
+            font-size: .65rem
+        }
+
+        /* ─── TABLE ─── */
+        .table-card {
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+            min-height: 0
+        }
+
+        .table-scroll {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        .uni-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .88rem
+        }
+
+        .uni-table thead th {
+            text-align: left;
+            font-weight: 600;
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--text-tertiary);
+            padding: 0 6px 6px;
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            z-index: 2
+        }
+
+        .uni-table tbody tr {
+            transition: background .15s;
+            cursor: pointer;
+            position: relative
+        }
+
+        .uni-table tbody tr:hover {
+            background: var(--blue-bg)
+        }
+
+        .uni-table td {
+            padding: 5px 6px;
+            border-bottom: 1px solid #f0f0f0
+        }
+
+        .match-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .match-bar {
+            height: 5px;
+            border-radius: 5px;
+            background: #e8e8ed;
+            width: 40px;
+            overflow: hidden;
+            flex-shrink: 0
+        }
+
+        .match-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: var(--green);
+            transition: width .6s ease
+        }
+
+        .tooltip-box {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            z-index: 50;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .1);
+            width: 220px;
+            font-size: .82rem;
+            line-height: 1.5
+        }
+
+        .uni-table tbody tr:hover .tooltip-box {
+            display: block
+        }
+
+        .tooltip-box strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: .78rem
+        }
+
+        .tooltip-box li {
+            color: var(--text-secondary);
+            list-style: none;
+            padding-left: 12px;
+            position: relative
+        }
+
+        .tooltip-box li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--blue)
+        }
+
+        /* ─── TRANSFER MAP ─── */
+        .map-header {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            gap: 2px;
+            padding: 4px 0;
+            font-size: .68rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            border-bottom: 1px solid #f0f0f0
+        }
+
+        .map-header span {
+            text-align: center
+        }
+
+        .map-header span:first-child {
+            text-align: left
+        }
+
+        .map-row {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            gap: 2px;
+            padding: 3px 0;
+            border-bottom: 1px solid #f8f8f8;
+            font-size: .85rem
+        }
+
+        .map-row:last-child {
+            border-bottom: none
+        }
+
+        .map-row .course-lbl {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .map-cell {
+            text-align: center;
+            font-size: .88rem
+        }
+
+        .map-cell.ok {
+            color: var(--green)
+        }
+
+        .map-cell.fail {
+            color: var(--red)
+        }
+
+        .map-scroll {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent
+        }
+
+        .map-scroll::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .map-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        /* ─── ALERTS / RECS ─── */
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f5f5f7;
+            font-size: .88rem;
+            line-height: 1.4
+        }
+
+        .alert-item:last-child {
+            border-bottom: none
+        }
+
+        .alert-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: .75rem
+        }
+
+        .alert-icon.warn {
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        .alert-icon.danger {
+            background: var(--red-bg);
+            color: var(--red)
+        }
+
+        .rec-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f5f5f7;
+            font-size: .88rem;
+            line-height: 1.4
+        }
+
+        .rec-item:last-child {
+            border-bottom: none
+        }
+
+        .rec-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: .72rem;
+            background: var(--blue-bg);
+            color: var(--blue)
+        }
+
+        /* ─── PROGRESS BAR ─── */
+        .progress-wrap {
+            margin-top: 2px
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: .82rem;
+            font-weight: 500;
+            margin-bottom: 4px
+        }
+
+        .progress-bar {
+            height: 7px;
+            border-radius: 7px;
+            background: #e8e8ed;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 7px;
+            background: var(--accent-gradient);
+            transition: width 1s ease
+        }
+
+        /* ─── FLEX CARDS ─── */
+        .card.flex-col {
+            display: flex;
+            flex-direction: column
+        }
+
+        /* ─── ADMISSION STRENGTH ─── */
+        .strength-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            font-size: .88rem
+        }
+
+        .strength-row .school-label {
+            width: 55px;
+            font-weight: 600;
+            flex-shrink: 0
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 8px;
+            border-radius: 8px;
+            background: #e8e8ed;
+            overflow: hidden
+        }
+
+        .strength-bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width .8s ease
+        }
+
+        .strength-pct {
+            width: 34px;
+            text-align: right;
+            font-weight: 700;
+            font-size: .82rem;
+            color: var(--text-secondary)
+        }
+
+        .strength-footer {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #f0f0f0;
+            font-size: .82rem;
+            color: var(--text-secondary)
+        }
+
+        .strength-footer strong {
+            color: var(--green);
+            font-weight: 700
+        }
+
+        /* ─── TARGET UNI STATS ─── */
+        .target-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: .88rem;
+            border-bottom: 1px solid #f5f5f7
+        }
+
+        .target-stat:last-child {
+            border-bottom: none
+        }
+
+        .target-stat .ts-label {
+            color: var(--text-secondary);
+            font-weight: 400
+        }
+
+        .target-stat .ts-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .ts-badge {
+            font-size: .7rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600
+        }
+
+        .ts-badge.good {
+            background: var(--green-bg);
+            color: var(--green)
+        }
+
+        .ts-badge.ok {
+            background: var(--blue-bg);
+            color: var(--blue)
+        }
+
+        .ts-badge.low {
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .card {
+            animation: fadeUp .4s ease both
+        }
+
+        .panel .card:nth-child(2) {
+            animation-delay: .04s
+        }
+
+        .panel .card:nth-child(3) {
+            animation-delay: .08s
+        }
+
+        .panel .card:nth-child(4) {
+            animation-delay: .12s
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-logo"><span class="dot"></span> ElevateEd</div>
+        <div class="header-right">
+            <button class="icon-btn" title="Notifications">🔔</button>
+            <button class="icon-btn" title="Settings">⚙️</button>
+            <div class="avatar-pill">
+                <div class="av">AJ</div><span>Alex Johnson</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <!-- ════ LEFT PANEL ════ -->
+        <section class="panel">
+            <div class="card">
+                <div class="card-title">Student Snapshot</div>
+                <div class="snapshot-row"><span class="label">Name</span><span class="value">Alex Johnson</span></div>
+                <div class="snapshot-row"><span class="label">Grade</span><span class="value">Junior - 11th</span></div>
+                <div class="snapshot-row"><span class="label">Major</span><span class="value">Computer Science</span>
+                </div>
+                <div class="snapshot-row"><span class="label">GPA</span><span class="value">3.72</span></div>
+                <div class="snapshot-row"><span class="label">Graduation</span><span class="value">2027</span></div>
+            </div>
+
+            <div class="card flex-col" style="flex:1;min-height:0">
+                <div class="card-title">Courses Taken</div>
+                <div class="courses-scroll" id="courseList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Overall Transfer Success Rate</div>
+                <div class="donut-wrap">
+                    <canvas id="donutChart"></canvas>
+                    <div class="donut-info">
+                        <span class="donut-pct">87%</span>
+                        <span class="donut-label">Credits transferable</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ════ CENTER PANEL ════ -->
+        <section class="panel">
+            <div class="card hero-card">
+                <div class="hero-label">Projected Credits Transfer @ Indiana University</div>
+                <div class="hero-value" id="heroSavings">0</div>
+                <div class="hero-sub"><span class="arrow">↑</span> Graduate Early: 1 Semester</div>
+            </div>
+
+            <div class="card table-card" style="flex:1;min-height:0;overflow:visible">
+                <div class="card-title">University Matches</div>
+                <div class="table-scroll">
+                    <table class="uni-table">
+                        <thead>
+                            <tr>
+                                <th>University</th>
+                                <th>Match</th>
+                                <th>Credits</th>
+                                <th>Est. Cost</th>
+                                <th>Grad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="uniTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card flex-col" style="flex:1.2;min-height:0">
+                <div class="card-title">Credit Transfer Map</div>
+                <div class="map-scroll" id="transferMap"></div>
+            </div>
+        </section>
+
+        <!-- ════ RIGHT PANEL ════ -->
+        <section class="panel">
+            <div class="card">
+                <div class="card-title">Risk Alerts</div>
+                <div class="alert-item"><span class="alert-icon warn">⚠</span><span>2 courses may not transfer to
+                        top-choice schools.</span></div>
+                <div class="alert-item"><span class="alert-icon danger">✖</span><span>School C rejects all science
+                        elective credits.</span></div>
+                <div class="alert-item"><span class="alert-icon warn">⚠</span><span>AP History credit under review at
+                        Purdue.</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">AI Recommendations</div>
+                <div class="rec-item"><span class="rec-icon">✦</span><span>Take <strong>AP Statistics</strong> → adds +2
+                        match points at IU.</span></div>
+                <div class="rec-item"><span class="rec-icon">✦</span><span>Remove <strong>Psychology</strong> → saves
+                        $1,200 in fees.</span></div>
+                <div class="rec-item"><span class="rec-icon">✦</span><span>Consider <strong>Ball State</strong> → better
+                        transfer rate (94%).</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">AP Credits Goal Progress</div>
+                <div class="progress-wrap">
+                    <div class="progress-label"><span>Completion</span><span id="planPct">0%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="planBar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Admission Strength</div>
+                <div class="strength-row">
+                    <span class="school-label">IU</span>
+                    <div class="strength-bar">
+                        <div class="strength-bar-fill" style="width:0%;background:var(--green)" data-target="78"></div>
+                    </div>
+                    <span class="strength-pct" data-target="78">0%</span>
+                </div>
+                <div class="strength-row">
+                    <span class="school-label">Purdue</span>
+                    <div class="strength-bar">
+                        <div class="strength-bar-fill" style="width:0%;background:var(--yellow)" data-target="61"></div>
+                    </div>
+                    <span class="strength-pct" data-target="61">0%</span>
+                </div>
+                <div class="strength-row">
+                    <span class="school-label">Butler</span>
+                    <div class="strength-bar">
+                        <div class="strength-bar-fill" style="width:0%;background:var(--red)" data-target="45"></div>
+                    </div>
+                    <span class="strength-pct" data-target="45">0%</span>
+                </div>
+                <div class="strength-footer">Top Chance: <strong>IU</strong></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Target University Stats (Purdue)</div>
+                <div class="target-stat">
+                    <span class="ts-label">GPA</span>
+                    <span class="ts-value">Above Avg <span class="ts-badge good">✔</span></span>
+                </div>
+                <div class="target-stat">
+                    <span class="ts-label">Math Credits</span>
+                    <span class="ts-value">On Track <span class="ts-badge ok">✔</span></span>
+                </div>
+                <div class="target-stat">
+                    <span class="ts-label">AP Rigor</span>
+                    <span class="ts-value">Slightly Low <span class="ts-badge low">⚠</span></span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const courses = [
+            { name: 'Calculus I', credits: 4, status: 'ok' },
+            { name: 'Physics I', credits: 4, status: 'ok' },
+            { name: 'English Comp', credits: 3, status: 'ok' },
+            { name: 'US History', credits: 3, status: 'warn' },
+            { name: 'Intro Psychology', credits: 3, status: 'fail' },
+            { name: 'Biology I', credits: 4, status: 'ok' },
+            { name: 'Chemistry I', credits: 4, status: 'ok' },
+            { name: 'AP Computer Science', credits: 3, status: 'ok' },
+            { name: 'Art History', credits: 3, status: 'fail' },
+            { name: 'Spanish II', credits: 3, status: 'warn' },
+        ];
+        const unis = [
+            { name: 'Indiana University', match: 94, credits: '30/36', cost: '$28,400', time: '3.5 yr', tips: ['accepts all math credits', 'accepts CS credits', 'degree alignment very high'] },
+            { name: 'Purdue University', match: 89, credits: '27/36', cost: '$31,200', time: '3.5 yr', tips: ['accepts math credits', 'rejects humanities', 'strong engineering fit'] },
+            { name: 'Ball State University', match: 86, credits: '24/36', cost: '$24,600', time: '4 yr', tips: ['highest credit acceptance', 'affordable tuition', 'flexible major pathway'] },
+            { name: 'IUPUI', match: 81, credits: '28/36', cost: '$30,800', time: '4 yr', tips: ['urban campus advantage', 'partial science transfer', 'good CS program'] },
+            { name: 'Butler University', match: 74, credits: '21/36', cost: '$42,100', time: '4 yr', tips: ['selective acceptance', 'rejects elective credits', 'premium brand value'] },
+            { name: 'University of Notre Dame', match: 83, credits: '21/36', cost: '$28,500', time: '4 yr', tips: ['accepts math credits', 'rejects humanities', 'strong engineering fit'] },
+            { name: 'Michigan University', match: 70, credits: '18/36', cost: '$45,000', time: '4 yr', tips: ['accepts math credits', 'rejects humanities', 'strong engineering fit'] },
+            { name: 'University of Wisconsin', match: 81, credits: '21/36', cost: '$22,500', time: '4 yr', tips: ['accepts math credits', 'rejects humanities', 'strong engineering fit'] },
+        ];
+        const transferMap = {
+            courses: ['Calculus I', 'Physics I', 'English Comp', 'US History', 'Intro Psych', 'Biology I', 'Chemistry I', 'AP CS', 'Art History', 'Spanish II'],
+            schools: ['IU', 'Purdue', 'Ball St', 'IUPUI', 'Butler'],
+            data: [[1, 1, 1, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 0, 1, 1, 1], [0, 0, 1, 0, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 0], [1, 1, 1, 1, 1], [0, 0, 1, 0, 0], [1, 0, 1, 1, 0]]
+        };
+
+        const cl = document.getElementById('courseList');
+        courses.forEach(c => {
+            const icons = { ok: '✔', warn: '⚠', fail: '✖' };
+            cl.innerHTML += `<div class="course-row"><div class="course-info"><span class="course-name">${c.name}</span><span class="course-credit">${c.credits} cr</span></div><span class="status-badge ${c.status}">${icons[c.status]}</span></div>`;
+        });
+
+        const tb = document.getElementById('uniTableBody');
+        unis.forEach(u => {
+            const tips = u.tips.map(t => `<li>${t}</li>`).join('');
+            tb.innerHTML += `<tr><td style="font-weight:600">${u.name}</td><td><div class="match-bar-wrap"><div class="match-bar"><div class="match-bar-fill" style="width:${u.match}%;background:${u.match > 80 ? 'var(--green)' : u.match > 60 ? 'var(--yellow)' : 'var(--red)'}"></div></div><span>${u.match}%</span></div></td><td>${u.credits}</td><td>${u.cost}</td><td>${u.time}</td><td style="position:relative"><div class="tooltip-box"><strong>Why this match score?</strong><ul>${tips}</ul></div></td></tr>`;
+        });
+
+        const tm = document.getElementById('transferMap');
+        let hdr = '<div class="map-header"><span></span>';
+        transferMap.schools.forEach(s => hdr += `<span>${s}</span>`);
+        hdr += '</div>';
+        tm.innerHTML = hdr;
+        transferMap.courses.forEach((c, i) => {
+            let row = `<div class="map-row"><span class="course-lbl">${c}</span>`;
+            transferMap.data[i].forEach(v => { row += `<span class="map-cell ${v ? 'ok' : 'fail'}">${v ? '✔' : '✖'}</span>`; });
+            row += '</div>';
+            tm.innerHTML += row;
+        });
+
+        new Chart(document.getElementById('donutChart'), {
+            type: 'doughnut',
+            data: { labels: ['Transferable', 'Not Accepted'], datasets: [{ data: [87, 13], backgroundColor: ['#34c759', '#e8e8ed'], borderWidth: 0, borderRadius: 4 }] },
+            options: { cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: true } }, animation: { animateRotate: true, duration: 1000 } }
+        });
+
+        function countUp(el, target, prefix = '', duration = 1400) {
+            const start = performance.now();
+            const fmt = n => prefix + n.toLocaleString();
+            (function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                el.textContent = fmt(Math.round(ease * target));
+                if (p < 1) requestAnimationFrame(tick);
+            })(start);
+        }
+        countUp(document.getElementById('heroSavings'), 30);
+
+        setTimeout(() => {
+            document.getElementById('planBar').style.width = '72%';
+            document.getElementById('planPct').textContent = '72%';
+        }, 400);
+
+        // Animate admission strength bars
+        setTimeout(() => {
+            document.querySelectorAll('.strength-bar-fill').forEach(bar => {
+                const target = bar.dataset.target;
+                bar.style.width = target + '%';
+            });
+            document.querySelectorAll('.strength-pct').forEach(pct => {
+                const target = parseInt(pct.dataset.target);
+                if (target) pct.textContent = target + '%';
+            });
+        }, 600);
+    </script>
+</body>
+
+</html>

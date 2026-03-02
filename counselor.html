@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counselor Dashboard — ElevateEd</title>
+    <meta name="description"
+        content="Counselor dashboard for managing student credit transfers, tracking risk, and monitoring deadlines.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --card: #fff;
+            --border: #e5e5ea;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --green: #34c759;
+            --green-bg: rgba(52, 199, 89, .08);
+            --yellow: #ff9f0a;
+            --yellow-bg: rgba(255, 159, 10, .08);
+            --red: #ff3b30;
+            --red-bg: rgba(255, 59, 48, .08);
+            --blue: #007aff;
+            --blue-bg: rgba(0, 122, 255, .06);
+            --accent-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .08);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-size: 13px
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, .72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            gap: 10px
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -.02em
+        }
+
+        .header-logo .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient)
+        }
+
+        .header-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--border)
+        }
+
+        .counselor-name {
+            font-weight: 500;
+            font-size: .88rem;
+            color: var(--text-secondary)
+        }
+
+        .student-count {
+            background: var(--blue-bg);
+            color: var(--blue);
+            padding: 2px 9px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: .78rem
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            max-width: 380px;
+            margin: 0 auto
+        }
+
+        .search-bar {
+            flex: 1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            font-family: inherit;
+            font-size: .88rem;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s
+        }
+
+        .search-bar:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, .12)
+        }
+
+        .filter-select {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            font-family: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+            outline: none
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .avatar-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px 3px 3px;
+            border-radius: 100px;
+            background: var(--bg);
+            cursor: pointer
+        }
+
+        .av {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: .6rem
+        }
+
+        .avatar-pill span {
+            font-weight: 500;
+            font-size: .85rem
+        }
+
+        /* ─── KPI ROW ─── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 10px 16px 0;
+            flex-shrink: 0
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .25s, transform .25s;
+            animation: fadeUp .4s ease both
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px)
+        }
+
+        .kpi-card:nth-child(2) {
+            animation-delay: .04s
+        }
+
+        .kpi-card:nth-child(3) {
+            animation-delay: .08s
+        }
+
+        .kpi-card:nth-child(4) {
+            animation-delay: .12s
+        }
+
+        .kpi-label {
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary);
+            margin-bottom: 3px
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1
+        }
+
+        .kpi-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+            position: relative;
+            top: -1px
+        }
+
+        /* ─── MAIN GRID ─── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 10px;
+            padding: 10px 16px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .25s;
+            animation: fadeUp .4s ease both;
+            overflow: hidden
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md)
+        }
+
+        .card-title {
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-tertiary);
+            margin-bottom: 6px
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        /* ─── STUDENT TABLE — tighter columns ─── */
+        .stu-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .88rem
+        }
+
+        .stu-table thead th {
+            text-align: left;
+            font-weight: 600;
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--text-tertiary);
+            padding: 0 4px 5px;
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            z-index: 2
+        }
+
+        .stu-table tbody tr {
+            transition: background .15s;
+            cursor: pointer
+        }
+
+        .stu-table tbody tr:hover {
+            background: var(--blue-bg)
+        }
+
+        .stu-table tbody tr.selected {
+            background: rgba(0, 122, 255, .1)
+        }
+
+        .stu-table td {
+            padding: 4px 4px;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block
+        }
+
+        .status-dot.green {
+            background: var(--green)
+        }
+
+        .status-dot.yellow {
+            background: var(--yellow)
+        }
+
+        .status-dot.red {
+            background: var(--red)
+        }
+
+        .progress-mini {
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .progress-mini-bar {
+            width: 36px;
+            height: 4px;
+            border-radius: 4px;
+            background: #e8e8ed;
+            overflow: hidden
+        }
+
+        .progress-mini-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .4s
+        }
+
+        .table-scroll {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        /* ─── BULK ACTIONS ─── */
+        .bulk-bar {
+            display: flex;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px solid #f0f0f0;
+            margin-top: 6px;
+            flex-wrap: wrap;
+            flex-shrink: 0
+        }
+
+        .bulk-btn {
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            font-family: inherit;
+            font-size: .8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .bulk-btn:hover {
+            background: var(--bg);
+            border-color: #ccc
+        }
+
+        .bulk-btn.primary {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue)
+        }
+
+        .bulk-btn.primary:hover {
+            opacity: .9
+        }
+
+        /* ─── DETAIL PANEL ─── */
+        .detail-panel {
+            display: none;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 12px;
+            box-shadow: var(--shadow-md);
+            animation: slideIn .3s ease;
+            flex-shrink: 0
+        }
+
+        .detail-panel.open {
+            display: block
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .detail-header h3 {
+            font-size: .95rem;
+            font-weight: 700
+        }
+
+        .close-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg);
+            cursor: pointer;
+            font-size: .75rem;
+            display: grid;
+            place-items: center;
+            transition: background .2s
+        }
+
+        .close-btn:hover {
+            background: #e8e8ed
+        }
+
+        .detail-section {
+            margin-bottom: 8px
+        }
+
+        .detail-section-title {
+            font-size: .68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--text-tertiary);
+            margin-bottom: 4px
+        }
+
+        .detail-list {
+            list-style: none
+        }
+
+        .detail-list li {
+            padding: 2px 0;
+            font-size: .85rem;
+            border-bottom: 1px solid #f5f5f7;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .detail-list li:last-child {
+            border-bottom: none
+        }
+
+        .detail-note textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px;
+            font-family: inherit;
+            font-size: .82rem;
+            resize: none;
+            height: 40px;
+            outline: none
+        }
+
+        .detail-note textarea:focus {
+            border-color: var(--blue)
+        }
+
+        /* ─── HEATMAP ─── */
+        .heatmap-container {
+            max-width: 240px;
+            margin: 0 auto
+        }
+
+        .heatmap-row {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-bottom: 3px
+        }
+
+        .heatmap-label {
+            width: 56px;
+            font-size: .72rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-align: right;
+            padding-right: 4px;
+            flex-shrink: 0
+        }
+
+        .heat-cell {
+            flex: 1;
+            height: 26px;
+            border-radius: 4px;
+            display: grid;
+            place-items: center;
+            font-size: .7rem;
+            font-weight: 600;
+            color: #fff;
+            transition: transform .15s
+        }
+
+        .heat-cell:hover {
+            transform: scale(1.08);
+            z-index: 2
+        }
+
+        .heatmap-legend {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+            font-size: .68rem;
+            color: var(--text-tertiary);
+            align-items: center
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px
+        }
+
+        /* ─── INSIGHTS ─── */
+        .insight-text {
+            font-size: .88rem;
+            line-height: 1.5;
+            color: var(--text-secondary)
+        }
+
+        .insight-text strong {
+            color: var(--text-primary)
+        }
+
+        /* ─── TIMELINE ─── */
+        .timeline {
+            position: relative;
+            padding-left: 16px
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+            border-radius: 2px
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 8px;
+            font-size: .85rem
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -13px;
+            top: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 2px solid var(--blue);
+            background: var(--card)
+        }
+
+        .timeline-item.urgent::before {
+            border-color: var(--red);
+            background: var(--red-bg)
+        }
+
+        .timeline-date {
+            font-size: .68rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            margin-bottom: 1px
+        }
+
+        .timeline-label {
+            font-weight: 500
+        }
+
+        /* ─── PRIORITY STUDENTS ─── */
+        .priority-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .85rem
+        }
+
+        .priority-item:last-child {
+            border-bottom: none
+        }
+
+        .priority-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: .72rem;
+            background: var(--yellow-bg);
+            color: var(--yellow)
+        }
+
+        .priority-name {
+            font-weight: 600;
+            min-width: 56px
+        }
+
+        .priority-reason {
+            color: var(--text-secondary);
+            font-size: .82rem
+        }
+
+        .view-all-link {
+            display: block;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #f0f0f0;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--blue);
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity .2s
+        }
+
+        .view-all-link:hover {
+            opacity: .7
+        }
+
+        /* ─── STATUS DONUT ─── */
+        .mini-chart-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .mini-chart-wrap canvas {
+            width: 60px !important;
+            height: 60px !important
+        }
+
+        .mini-chart-legend {
+            font-size: .8rem;
+            line-height: 1.6;
+            color: var(--text-secondary)
+        }
+
+        .mini-chart-legend span {
+            font-weight: 600;
+            color: var(--text-primary)
+        }
+
+        /* ─── FLEX ─── */
+        .card.flex-col {
+            display: flex;
+            flex-direction: column
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo"><span class="dot"></span> ElevateEd</div>
+            <span class="header-sep"></span>
+            <span class="counselor-name">Ms. Sarah Mitchell</span>
+            <span class="student-count">128 students</span>
+        </div>
+        <div class="header-center">
+            <input class="search-bar" id="searchInput" type="text" placeholder="Search students…">
+            <select class="filter-select" id="filterSelect">
+                <option value="all">All Students</option>
+                <option value="green">On Track</option>
+                <option value="yellow">Needs Attention</option>
+                <option value="red">High Risk</option>
+            </select>
+        </div>
+        <div class="header-right">
+            <div class="avatar-pill">
+                <div class="av">SM</div><span>Ms. Mitchell</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Students</div>
+            <div class="kpi-value"><span class="kpi-dot" style="background:var(--blue)"></span>128</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">On Track</div>
+            <div class="kpi-value"><span class="kpi-dot" style="background:var(--green)"></span>92</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Needs Attention</div>
+            <div class="kpi-value"><span class="kpi-dot" style="background:var(--yellow)"></span>24</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">High Risk</div>
+            <div class="kpi-value"><span class="kpi-dot" style="background:var(--red)"></span>12</div>
+        </div>
+    </section>
+
+    <main class="main-grid">
+        <div class="panel">
+            <div class="card flex-col" style="flex:1;min-height:0;animation-delay:.15s">
+                <div class="card-title">Student Grid</div>
+                <div class="table-scroll">
+                    <table class="stu-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>GPA</th>
+                                <th>Target School</th>
+                                <th>Transfer</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stuBody"></tbody>
+                    </table>
+                </div>
+                <div class="bulk-bar">
+                    <button class="bulk-btn primary">📤 Export</button>
+                    <button class="bulk-btn">✉ Email</button>
+                    <button class="bulk-btn">🚩 Flag</button>
+                    <button class="bulk-btn">💡 Assign</button>
+                </div>
+            </div>
+            <div class="detail-panel" id="detailPanel">
+                <div class="detail-header">
+                    <h3 id="detailName">—</h3><button class="close-btn" id="closeDetail">✕</button>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-section-title">Courses</div>
+                    <ul class="detail-list" id="detailCourses"></ul>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-section-title">Credit Risks</div>
+                    <ul class="detail-list" id="detailRisks"></ul>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-section-title">Match Schools</div>
+                    <ul class="detail-list" id="detailSchools"></ul>
+                </div>
+                <div class="detail-section detail-note">
+                    <div class="detail-section-title">Notes</div><textarea placeholder="Counselor notes…"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="card" style="animation-delay:.2s">
+                <div class="card-title">Risk Heatmap — Subjects</div>
+                <div class="heatmap-container" id="heatmap"></div>
+                <div class="heatmap-legend">
+                    <div class="legend-swatch" style="background:#d4edda"></div> Low <div class="legend-swatch"
+                        style="background:var(--yellow)"></div> Med <div class="legend-swatch"
+                        style="background:var(--red)"></div> High
+                </div>
+            </div>
+            <div class="card" style="animation-delay:.24s">
+                <div class="card-title">Insights</div>
+                <p class="insight-text">Most students losing credits in <strong>Biology</strong>. Consider alternative
+                    lab science — <strong>18 students</strong> could benefit.</p>
+            </div>
+            <div class="card" style="animation-delay:.28s">
+                <div class="card-title">Upcoming Deadlines</div>
+                <div class="timeline">
+                    <div class="timeline-item urgent">
+                        <div class="timeline-date">Mar 8</div>
+                        <div class="timeline-label">IU Application</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Mar 15</div>
+                        <div class="timeline-label">Purdue Scholarship</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Apr 1</div>
+                        <div class="timeline-label">Course Selection</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">May 5</div>
+                        <div class="timeline-label">Final Transcripts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card" style="animation-delay:.32s">
+                <div class="card-title">Priority Students</div>
+                <div class="priority-item">
+                    <span class="priority-icon">⚠</span>
+                    <span class="priority-name">Olivia W.</span>
+                    <span class="priority-reason">Missing credit</span>
+                </div>
+                <div class="priority-item">
+                    <span class="priority-icon">⚠</span>
+                    <span class="priority-name">Henry M.</span>
+                    <span class="priority-reason">GPA risk</span>
+                </div>
+                <div class="priority-item">
+                    <span class="priority-icon">⚠</span>
+                    <span class="priority-name">Lucas M.</span>
+                    <span class="priority-reason">Low match %</span>
+                </div>
+                <a class="view-all-link">View All →</a>
+            </div>
+            <div class="card" style="animation-delay:.36s">
+                <div class="card-title">Status Distribution</div>
+                <div class="mini-chart-wrap">
+                    <canvas id="statusDonut"></canvas>
+                    <div class="mini-chart-legend">
+                        <div><span style="color:var(--green)">●</span> On Track — <span>92</span></div>
+                        <div><span style="color:var(--yellow)">●</span> Attention — <span>24</span></div>
+                        <div><span style="color:var(--red)">●</span> High Risk — <span>12</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const firstNames = ['Emma', 'Liam', 'Olivia', 'Noah', 'Ava', 'Elijah', 'Sophia', 'James', 'Isabella', 'William', 'Mia', 'Benjamin', 'Charlotte', 'Lucas', 'Amelia', 'Henry', 'Harper', 'Alexander', 'Evelyn', 'Daniel', 'Abigail', 'Matthew', 'Ella', 'Jackson', 'Scarlett', 'Sebastian', 'Grace', 'Aiden', 'Lily', 'Owen', 'Chloe', 'Samuel', 'Zoey', 'Ryan', 'Penelope', 'Nathan', 'Layla', 'Carter', 'Riley', 'Dylan', 'Aria', 'Luke', 'Nora', 'Gabriel', 'Hazel', 'Anthony', 'Ellie', 'Isaac', 'Aurora', 'Jayden', 'Savannah', 'Caleb', 'Audrey', 'Ethan', 'Brooklyn', 'Mason', 'Bella', 'Logan', 'Claire', 'Leo', 'Lucy', 'Adrian', 'Stella', 'Julian', 'Natalie', 'Eli', 'Zoe', 'Landon', 'Leah', 'Jaxon', 'Violet', 'Christopher', 'Hannah', 'Joshua', 'Emilia', 'Andrew', 'Addison', 'Lincoln', 'Eleanor', 'Mateo', 'Paisley', 'Theodore', 'Sarah', 'Cameron', 'Caroline', 'Robert', 'Maya', 'Miles', 'Genesis', 'Ezra', 'Madelyn', 'Dominic', 'Kennedy', 'Nolan', 'Piper', 'Nicholas', 'Naomi', 'Grayson', 'Aaliyah', 'Jack', 'Willow', 'Christian', 'Hailey', 'Connor', 'Jade', 'Hunter', 'Quinn', 'Waylon', 'Eva', 'Thomas', 'Ivy', 'Charles', 'Serenity', 'Kai', 'Mackenzie', 'Ezequiel', 'Ruby', 'Maverick', 'Madeline', 'Josiah', 'Lydia', 'Cooper', 'Peyton', 'Ian', 'Rylee', 'Asher', 'Aubrey', 'Max', 'Valentina'];
+        const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Anderson', 'Taylor', 'Thomas', 'Moore', 'Jackson', 'Martin', 'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Clark', 'Lewis', 'Robinson', 'Walker', 'Young', 'Allen', 'King', 'Wright', 'Scott', 'Hill', 'Green', 'Adams', 'Baker', 'Nelson', 'Carter', 'Mitchell', 'Roberts', 'Gonzalez', 'Campbell', 'Parker', 'Evans', 'Edwards', 'Collins', 'Stewart', 'Sanchez', 'Morris', 'Rogers', 'Reed', 'Cook', 'Morgan', 'Bell', 'Murphy', 'Bailey', 'Rivera', 'Cooper', 'Richardson', 'Cox', 'Howard', 'Ward', 'Torres', 'Peterson', 'Gray', 'Ramirez', 'Watson', 'Brooks', 'Kelly', 'Sanders', 'Price', 'Bennett', 'Wood', 'Barnes', 'Ross', 'Henderson', 'Coleman', 'Jenkins', 'Perry', 'Powell', 'Long', 'Patterson', 'Hughes', 'Flores', 'Washington', 'Butler', 'Simmons', 'Foster', 'Bryant', 'Alexander', 'Russell', 'Griffin', 'Diaz', 'Hayes'];
+        const schools = ['Indiana University', 'Purdue University', 'Ball State', 'IUPUI', 'Butler University', 'Rose-Hulman', 'DePauw University', 'Valparaiso', 'Evansville', 'Wabash College', 'Hanover College', 'IU South Bend', 'IU Southeast', 'Purdue Fort Wayne', 'Trine University'];
+        const coursePool = ['Calculus I', 'Calculus II', 'Physics I', 'Physics II', 'English Comp', 'US History', 'World History', 'Intro Psychology', 'Biology I', 'Chemistry I', 'AP CS', 'Art History', 'Spanish II', 'Statistics', 'Economics', 'Sociology', 'Music Theory', 'Philosophy'];
+
+        function makeStudents(n) { const arr = []; for (let i = 0; i < n; i++) { const gpa = (2.0 + Math.random() * 2.0).toFixed(2); const transfer = Math.round(50 + Math.random() * 50); const progress = Math.round(30 + Math.random() * 70); let status; if (gpa >= 3.0 && transfer >= 75) status = 'green'; else if (gpa >= 2.5 && transfer >= 60) status = 'yellow'; else status = 'red'; const numCourses = 8 + Math.floor(Math.random() * 5); const shuffled = [...coursePool].sort(() => Math.random() - .5); const courses = shuffled.slice(0, numCourses); const risks = []; if (transfer < 70) risks.push('Low transfer score'); if (gpa < 2.5) risks.push('GPA below threshold'); if (Math.random() < .3) risks.push('Missing prerequisite'); arr.push({ name: firstNames[i % firstNames.length] + ' ' + lastNames[i % lastNames.length], gpa: parseFloat(gpa), target: schools[Math.floor(Math.random() * schools.length)], transfer, progress, status, courses, risks, matchSchools: schools.sort(() => Math.random() - .5).slice(0, 3) }); } return arr; }
+
+        let students = makeStudents(128);
+        const tbody = document.getElementById('stuBody');
+        function renderTable(data) { tbody.innerHTML = ''; data.forEach((s, i) => { const barColor = s.status === 'green' ? 'var(--green)' : s.status === 'yellow' ? 'var(--yellow)' : 'var(--red)'; tbody.innerHTML += `<tr data-idx="${i}"><td style="font-weight:600">${s.name}</td><td>${s.gpa}</td><td>${s.target}</td><td>${s.transfer}%</td><td><span class="status-dot ${s.status}"></span></td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${s.progress}%;background:${barColor}"></div></div><span style="font-size:.72rem;color:var(--text-tertiary)">${s.progress}%</span></div></td></tr>`; }); }
+        renderTable(students);
+
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterSelect');
+        function applyFilters() { const q = searchInput.value.toLowerCase(); const f = filterSelect.value; const filtered = students.filter(s => { const matchQ = s.name.toLowerCase().includes(q) || s.target.toLowerCase().includes(q); const matchF = f === 'all' || s.status === f; return matchQ && matchF; }); renderTable(filtered); }
+        searchInput.addEventListener('input', applyFilters);
+        filterSelect.addEventListener('change', applyFilters);
+
+        const detailPanel = document.getElementById('detailPanel');
+        document.getElementById('closeDetail').addEventListener('click', () => { detailPanel.classList.remove('open'); document.querySelectorAll('.stu-table tbody tr').forEach(r => r.classList.remove('selected')) });
+        tbody.addEventListener('click', (e) => { const tr = e.target.closest('tr'); if (!tr) return; document.querySelectorAll('.stu-table tbody tr').forEach(r => r.classList.remove('selected')); tr.classList.add('selected'); const idx = tr.dataset.idx; const s = students[idx]; if (!s) return; document.getElementById('detailName').textContent = s.name; document.getElementById('detailCourses').innerHTML = s.courses.map(c => `<li>${c}</li>`).join(''); document.getElementById('detailRisks').innerHTML = s.risks.length ? s.risks.map(r => `<li style="color:var(--red)">${r}</li>`).join('') : '<li style="color:var(--green)">No risks</li>'; document.getElementById('detailSchools').innerHTML = s.matchSchools.map(sc => `<li>${sc}</li>`).join(''); detailPanel.classList.add('open'); });
+
+        const subjects = ['Math', 'English', 'Science', 'History', 'CS', 'Electives'];
+        const riskLevels = ['Low', 'Med', 'High'];
+        const heatData = [[4, 8, 2], [2, 3, 1], [6, 12, 5], [3, 5, 2], [1, 2, 0], [5, 7, 3]];
+        const heatColors = (v) => v <= 2 ? '#d4edda' : v <= 6 ? '#ffe0a3' : v <= 10 ? '#ffb347' : '#ff6b6b';
+        const hm = document.getElementById('heatmap');
+        let hmHtml = '<div class="heatmap-row"><span class="heatmap-label"></span>';
+        riskLevels.forEach(l => hmHtml += `<div style="flex:1;text-align:center;font-size:.62rem;font-weight:600;color:var(--text-tertiary);padding-bottom:2px">${l}</div>`);
+        hmHtml += '</div>';
+        subjects.forEach((s, i) => { hmHtml += '<div class="heatmap-row"><span class="heatmap-label">' + s + '</span>'; heatData[i].forEach(v => { hmHtml += `<div class="heat-cell" style="background:${heatColors(v)}">${v}</div>`; }); hmHtml += '</div>'; });
+        hm.innerHTML = hmHtml;
+
+        new Chart(document.getElementById('statusDonut'), { type: 'doughnut', data: { labels: ['On Track', 'Attention', 'High Risk'], datasets: [{ data: [92, 24, 12], backgroundColor: ['#34c759', '#ff9f0a', '#ff3b30'], borderWidth: 0, borderRadius: 3 }] }, options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: { enabled: true } }, animation: { duration: 800 } } });
+    </script>
+</body>
+
+</html>
