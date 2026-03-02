@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome — ElevateEd</title>
+    <meta name="description" content="Welcome to ElevateEd. Choose the dashboard that best suits you.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --card: #fff;
+            --border: #e5e5ea;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --green: #34c759;
+            --blue: #007aff;
+            --accent-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .08);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-size: 14px;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #ffffff, #f5f5f7 55%);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 24px;
+            background: rgba(255, 255, 255, .78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -.02em;
+        }
+
+        .header-logo .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+        }
+
+        .tagline {
+            font-size: .82rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px 32px;
+        }
+
+        .welcome-card {
+            position: relative;
+            max-width: 960px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 32px 32px 28px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .welcome-card::after {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(0, 122, 255, 0.08) 0, transparent 55%),
+                radial-gradient(circle at 100% 0%, rgba(88, 86, 214, 0.09) 0, transparent 55%);
+            opacity: .9;
+            pointer-events: none;
+        }
+
+        .welcome-inner {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr);
+            gap: 40px;
+            align-items: center;
+        }
+
+        .headline-kicker {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            color: var(--text-tertiary);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .headline {
+            font-size: 2.35rem;
+            line-height: 1.08;
+            letter-spacing: -.03em;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .headline span {
+            background-image: var(--accent-gradient);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .subcopy {
+            font-size: .95rem;
+            color: var(--text-secondary);
+            max-width: 420px;
+            margin-bottom: 18px;
+        }
+
+        .question {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        /* OPTIONS */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .role-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .94);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+        }
+
+        .role-button:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(0, 122, 255, .5);
+            background: #f8f9ff;
+        }
+
+        .role-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+            background: var(--accent-gradient);
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .role-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .role-label {
+            font-size: .86rem;
+            font-weight: 600;
+        }
+
+        .role-caption {
+            font-size: .78rem;
+            color: var(--text-tertiary);
+        }
+
+        .role-pill {
+            font-size: .72rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0, 122, 255, .08);
+            color: var(--blue);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* RIGHT SIDE VISUAL */
+        .right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .mini-tag {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: var(--text-tertiary);
+            font-weight: 600;
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid rgba(0, 0, 0, .04);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+            font-size: .8rem;
+            font-weight: 500;
+        }
+
+        .hero-chip span.badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            font-size: .8rem;
+            background: rgba(52, 199, 89, .12);
+            color: var(--green);
+        }
+
+        .hero-highlight {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+        }
+
+        .hero-note {
+            font-size: .82rem;
+            color: var(--text-secondary);
+            max-width: 260px;
+        }
+
+        /* FOOTER */
+        .footer {
+            padding: 6px 18px 10px;
+            font-size: .75rem;
+            color: var(--text-tertiary);
+            text-align: center;
+        }
+
+        /* SMALL SCREENS */
+        @media (max-width: 768px) {
+            body {
+                overflow: auto;
+            }
+
+            .main {
+                padding: 18px 12px 24px;
+            }
+
+            .welcome-card {
+                border-radius: 16px;
+                padding: 18px 16px 18px;
+            }
+
+            .welcome-inner {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 18px;
+            }
+
+            .headline {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-logo">
+            <span class="dot"></span>
+            ElevateEd
+        </div>
+        <span class="tagline">Credit transfer intelligence for every stakeholder</span>
+    </header>
+
+    <main class="main">
+        <section class="welcome-card">
+            <div class="welcome-inner">
+                <div>
+                    <div class="headline-kicker">Welcome</div>
+                    <h1 class="headline">
+                        Start your <span>ElevateEd</span> experience.
+                    </h1>
+                    <p class="subcopy">
+                        Choose the view that matches who you are today. Each dashboard is tailored to the decisions you
+                        need to make.
+                    </p>
+                    <p class="question">Which one best suits you?</p>
+
+                    <div class="options">
+                        <button class="role-button" onclick="window.open('student.html','_blank')">
+                            <div class="role-main">
+                                <div class="role-icon">🎓</div>
+                                <div class="role-text">
+                                    <span class="role-label">I’m a Student</span>
+                                    <span class="role-caption">Track your credits, matches, and transfer success.</span>
+                                </div>
+                            </div>
+                            <span class="role-pill">Student view</span>
+                        </button>
+
+                        <button class="role-button" onclick="window.open('parent.html','_blank')">
+                            <div class="role-main">
+                                <div class="role-icon">👨‍👩‍👧</div>
+                                <div class="role-text">
+                                    <span class="role-label">I’m a Parent</span>
+                                    <span class="role-caption">See savings, ROI, and college cost scenarios.</span>
+                                </div>
+                            </div>
+                            <span class="role-pill">Parent view</span>
+                        </button>
+
+                        <button class="role-button" onclick="window.open('counselor.html','_blank')">
+                            <div class="role-main">
+                                <div class="role-icon">🧭</div>
+                                <div class="role-text">
+                                    <span class="role-label">I’m a Counselor</span>
+                                    <span class="role-caption">Manage students, risks, and key deadlines.</span>
+                                </div>
+                            </div>
+                            <span class="role-pill">Counselor view</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="right">
+                    <span class="mini-tag">For Pilots & Demos</span>
+                    <div class="hero-chip">
+                        <span class="badge">✓</span>
+                        One student profile preloaded across all dashboards
+                    </div>
+                    <div class="hero-highlight">3 views.</div>
+                    <div class="hero-highlight">One shared story.</div>
+                    <p class="hero-note">
+                        Student, parent, and counselor all see the same underlying data, surfaced in the way that’s most
+                        useful for them.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        © 2026 ElevateEd — Concept demo for credit transfer planning.
+    </footer>
+
+</body>
+
+</html>

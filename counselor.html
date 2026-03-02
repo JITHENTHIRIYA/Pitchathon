@@ -256,7 +256,7 @@
             padding: 10px 16px;
             flex: 1;
             min-height: 0;
-            overflow: hidden
+            overflow: hidden;
         }
 
         /* ─── CARDS ─── */
@@ -374,19 +374,7 @@
 
         .table-scroll {
             flex: 1;
-            overflow-y: auto;
             min-height: 0;
-            scrollbar-width: thin;
-            scrollbar-color: var(--border) transparent
-        }
-
-        .table-scroll::-webkit-scrollbar {
-            width: 3px
-        }
-
-        .table-scroll::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 3px
         }
 
         /* ─── BULK ACTIONS ─── */
@@ -735,6 +723,30 @@
             flex-direction: column
         }
 
+        /* ─── HOVER-REVEAL SCROLLBARS ─── */
+        .hover-scroll-y {
+            overflow-y: auto;
+            scrollbar-width: none;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .hover-scroll-y::-webkit-scrollbar {
+            width: 0;
+        }
+
+        .hover-scroll-y:hover {
+            scrollbar-width: thin;
+        }
+
+        .hover-scroll-y:hover::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .hover-scroll-y:hover::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
         @keyframes fadeUp {
             from {
                 opacity: 0;
@@ -793,11 +805,11 @@
         </div>
     </section>
 
-    <main class="main-grid">
+    <main class="main-grid hover-scroll-y">
         <div class="panel">
-            <div class="card flex-col" style="flex:1;min-height:0;animation-delay:.15s">
+                <div class="card flex-col" style="flex:1;min-height:0;animation-delay:.15s">
                 <div class="card-title">Student Grid</div>
-                <div class="table-scroll">
+                    <div class="table-scroll hover-scroll-y">
                     <table class="stu-table">
                         <thead>
                             <tr>
@@ -842,7 +854,7 @@
         </div>
 
         <div class="panel">
-            <div class="card" style="animation-delay:.2s">
+            <div class="card hover-scroll-y" style="animation-delay:.2s">
                 <div class="card-title">Risk Heatmap — Subjects</div>
                 <div class="heatmap-container" id="heatmap"></div>
                 <div class="heatmap-legend">
@@ -851,12 +863,12 @@
                         style="background:var(--red)"></div> High
                 </div>
             </div>
-            <div class="card" style="animation-delay:.24s">
+            <div class="card hover-scroll-y" style="animation-delay:.24s">
                 <div class="card-title">Insights</div>
                 <p class="insight-text">Most students losing credits in <strong>Biology</strong>. Consider alternative
                     lab science — <strong>18 students</strong> could benefit.</p>
             </div>
-            <div class="card" style="animation-delay:.28s">
+            <div class="card hover-scroll-y" style="animation-delay:.28s">
                 <div class="card-title">Upcoming Deadlines</div>
                 <div class="timeline">
                     <div class="timeline-item urgent">
@@ -877,7 +889,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card" style="animation-delay:.32s">
+            <div class="card hover-scroll-y" style="animation-delay:.32s">
                 <div class="card-title">Priority Students</div>
                 <div class="priority-item">
                     <span class="priority-icon">⚠</span>
@@ -896,7 +908,7 @@
                 </div>
                 <a class="view-all-link">View All →</a>
             </div>
-            <div class="card" style="animation-delay:.36s">
+            <div class="card hover-scroll-y" style="animation-delay:.36s">
                 <div class="card-title">Status Distribution</div>
                 <div class="mini-chart-wrap">
                     <canvas id="statusDonut"></canvas>
